@@ -1,89 +1,79 @@
 # Student Performance Analysis and Prediction System
 
-An educational Python project that explores the relationship between attendance, study hours, previous marks, and final marks, then demonstrates a Linear Regression model.
+A Python project that explores academic patterns in student grade data and demonstrates Linear Regression for predicting final Mathematics grades.
 
-> **Dataset warning:** `student_data.csv` contains 20 fictional demonstration records. It is not an original student dataset and the model scores are not meaningful evidence about real students. The assignment asks for an original, attributable dataset; replace the demo CSV with an approved dataset and record its source before final submission.
+## Dataset and attribution
 
-## Objectives
+This project uses the **Mathematics subset** (`data/student-mat.csv`) of the UCI Student Performance dataset. The source dataset includes records from two Portuguese secondary schools and was collected from school reports and questionnaires. The Mathematics subset has 395 records. The source describes `studytime` as an ordinal weekly category (1: under 2 hours, 2: 2-5 hours, 3: 5-10 hours, 4: over 10 hours), `absences` as a count, `G2` as the second-period grade, and `G3` as the final-period grade on a 0-20 scale.
 
-- Inspect and clean a student-performance CSV, including duplicate rows and missing values.
-- Calculate descriptive statistics and explore academic-feature associations.
-- Produce a bar chart, histogram, scatter plots, box plot, and correlation heatmap.
-- Train and evaluate Linear Regression with a held-out test set and training-only five-fold cross-validation.
-- Save actual-versus-predicted marks, metrics, and visual outputs for interpretation.
+**Citation:** Cortez, P. (2008). *Student Performance* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5TG7T. Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The included data dictionary is `data/UCI_data_dictionary.txt`.
 
-## Dataset
+The UCI data does not contain an attendance percentage or an exact study-hours value. This project uses absences as an inverse attendance indicator and uses the original ordinal weekly studytime category; it does not invent percentages or exact hours. Generated IDs such as `MATH-0001` are row labels for reports, not source student identities.
 
-The demo file has columns `student_name`, `attendance`, `study_hours`, `previous_marks`, and `final_marks`. Attendance and marks are percentages/marks on a 0-100 scale; study hours are daily hours. Its values are fictional examples authored for this project, not observations collected from students. There is no external dataset source to cite for this demo file.
+## Objectives and workflow
 
-When replacing it, use an authorized dataset and cite its title, author/provider, URL, access date, and license or usage terms here. The CSV must contain the five columns above. Keep student data anonymized and do not upload identifiable or restricted student records to a public repository.
+- Inspect the dataset, remove exact duplicates, count missing values, remove records with missing target values, and impute missing inputs in the training pipeline.
+- Calculate mean, median, and standard deviation; explore academic relationships with charts and a correlation heatmap.
+- Train Linear Regression using absences, weekly studytime category, and G2 to predict G3.
+- Evaluate using an 80/20 train/test split, MAE, RMSE, R-squared, and five-fold cross-validation on the training data.
+- Save actual-vs-predicted results, charts, metrics, and a PDF report.
+
+The model includes G2, which is known before the final-period grade and strongly associated with G3. This is a late-period grade estimate, not an early-term warning model. Correlation does not establish causation, and outputs should not be used to make individual student decisions.
 
 ## Technologies
 
-Python, NumPy, Pandas, Matplotlib, Seaborn, and Scikit-learn. A Jupyter notebook is included for a guided walkthrough.
+Python, NumPy, Pandas, Matplotlib, Seaborn, Scikit-learn, Jupyter Notebook, and ReportLab.
 
 ## Setup
 
-Use Python 3.10 or newer. In a terminal opened at the repository root:
+Use Python 3.10 or newer. From the repository root:
 
-```bash
+```powershell
 python -m venv .venv
-```
-
-Activate the environment, then install requirements:
-
-```bash
-# Windows PowerShell
 .venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 ```
 
 ## Run the analysis
 
-```bash
+```powershell
 python Backup.py
 ```
 
-The script prints cleaning counts, mean/median/standard deviation, feature correlations, test-set MAE/RMSE/R², five-fold training cross-validation, and actual-versus-predicted marks. It then asks for an example new-student prediction.
+The script prints data-quality counts, descriptive statistics, feature correlations, test and cross-validation metrics, actual-versus-predicted rows, and an interactive example prediction. It saves visualizations and CSV reports under `outputs/`.
 
-To analyze another compatible CSV:
+Run the notebook in Jupyter:
 
-```bash
-python Backup.py --data path/to/student_data.csv
-```
-
-Run the notebook with Jupyter:
-
-```bash
+```powershell
 jupyter notebook notebooks/student_performance_analysis.ipynb
 ```
 
-Rebuild the PDF report after running the analysis:
+Use **Run All**, then save the notebook to embed its executed outputs.
 
-```bash
+Build the PDF after running the analysis:
+
+```powershell
 python src/build_report.py
 ```
 
-## Outputs
+Fill in the cover fields in `src/build_report.py` and regenerate the PDF before submission. Take screenshots of the executed notebook and terminal results and add them to `screenshots/` if required by your instructor.
 
-- `outputs/visualizations/` — bar chart, histogram, feature scatter plots, box plot, correlation heatmap, and actual-vs-predicted chart.
-- `outputs/evaluation_results/data_cleaning_summary.csv` — duplicate, missing-target, and row counts.
-- `outputs/evaluation_results/descriptive_statistics.csv` and `correlation_matrix.csv` — summary tables.
-- `outputs/evaluation_results/model_metrics.csv` — test and cross-validation metrics.
-- `outputs/evaluation_results/actual_vs_predicted.csv` — test-set predictions and absolute errors.
-- `Project_Report.pdf` — generated report; student details are left as fields to fill in.
-- `screenshots/` — add your own screenshots of a notebook run and terminal results before submission; generated chart files are available under `outputs/visualizations/`.
+## Repository contents and outputs
 
-## Model and evaluation
+- `Backup.py` — data cleaning, EDA, charts, regression, evaluation, and interactive prediction.
+- `data/student-mat.csv` — original UCI Mathematics CSV.
+- `data/UCI_data_dictionary.txt` — dataset documentation from UCI.
+- `notebooks/student_performance_analysis.ipynb` — guided analysis notebook.
+- `src/build_report.py` and `Project_Report.pdf` — report generator and current report (student cover fields need completion).
+- `outputs/visualizations/` — bar chart, histogram, feature scatter plots, box plot, correlation heatmap, and test-set actual-vs-predicted plot.
+- `outputs/evaluation_results/` — cleaning summary, descriptive statistics, correlation matrix, model metrics, and actual-vs-predicted CSV.
+- `outputs/evaluation_results/support_review_candidates.csv` — anonymized generated row IDs meeting the documented human-review screen (G2 below 10/20 and absences at/above the sample 75th percentile). This is a discussion aid, not a label or decision.
+- `screenshots/` — add execution screenshots here if your instructor requires them.
 
-The target is `final_marks`; inputs are attendance, daily study hours, and previous marks. An 80/20 split with a fixed random seed is used. Median imputation is inside a Scikit-learn Pipeline so it is fitted on training folds only. Five-fold cross-validation is run on the training split. Test results use MAE, RMSE, and R². Hyperparameter tuning is omitted because ordinary Linear Regression has no relevant tuning parameter in this setup.
+## Evaluation notes and limitations
 
-## Interpretation and limitations
+The pipeline fits median imputation only on each training fold, avoiding leakage into the test data. Five-fold cross-validation is applied to the training portion, and the held-out test set is used for final MAE, RMSE, and R-squared. Basic parameter tuning is omitted because ordinary Linear Regression has no relevant hyperparameter in this setup.
 
-Correlations show associations and do not establish cause and effect. Predictions are estimates, not grades or decisions. The bundled sample is very small and constructed, so its high evaluation scores are misleading for real-world use. Replace the data and rerun all outputs before presenting findings. The pass-mark threshold of 50 is only a demonstration assumption and should be changed to match the relevant grading policy.
+Latest run on the 395-row Mathematics subset (random_state=42): test MAE **1.242**, RMSE **2.047**, R-squared **0.796**; training-only five-fold CV mean MAE **1.148** (SD **0.099**), mean RMSE **1.896**, mean R-squared **0.826**. G2 has the strongest correlation with G3 (**0.905**); studytime has a small positive correlation (**0.098**); absences has a very small positive correlation (**0.034**) in this subset. These are descriptive patterns for this dataset and do not establish causality.
 
-### Demonstration run results
-
-On the bundled 20-row fictional sample, the held-out test scores were MAE **0.306**, RMSE **0.341**, and R² **1.000**; five-fold training CV mean MAE was **0.623** (SD **0.243**), mean RMSE **0.741**, and mean R² **0.991**. The sample's feature correlations with final marks were attendance **0.999**, previous marks **0.999**, and study hours **0.985**. These near-perfect results reflect how the example rows were constructed and should not be used to claim real predictive performance.
-
-The generated files under `outputs/` show the cleaning summary, descriptive statistics, correlation matrix, test predictions, and all charts. The PDF report summarizes the same demo run. Notebook output cells are blank until you run the notebook in Jupyter; capture the resulting notebook and terminal views in `screenshots/` for the evidence requirement.
+The dataset comes from two schools in Portugal and may not represent other settings. Study-time categories are broad, absences are not attendance percentages, and G2 makes the model useful only after the second grading period. The 10/20 pass-category threshold is an analysis assumption; confirm it matches the grading context before interpreting pass categories.
